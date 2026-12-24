@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-sans: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-paper: #f4f5f7;
+  --color-paper-2: #ffffff;
+  --color-ink: #111318;
+  --color-ink-soft: #4b5563;
+  --color-rule: #d5dbe3;
+  --color-accent: #1f4fff;
+  --color-accent-deep: #1638c7;
+  --color-travel: #0f8a7a;
+  --color-invest: #d97706;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-paper);
+}
+
+html[data-motion="off"] {
+  scroll-behavior: auto;
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  background-image: radial-gradient(#cfd6e0 0.8px, transparent 0.8px);
+  background-size: 18px 18px;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: rgba(31, 79, 255, 0.18);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 80;
+  background: var(--color-ink);
+  color: white;
+  padding: 0.6rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.studio-card {
+  border: 1px solid var(--color-rule);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 0 rgba(17, 19, 24, 0.04);
+}
+
+.token {
+  border: 1px solid var(--color-rule);
+  background: white;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.token:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-ink);
+}
+
+.token[aria-pressed="true"],
+.token[aria-selected="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: white;
+}
+
+.arch-node {
+  border: 1px solid var(--color-rule);
+  background: white;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-rule);
+  background: white;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.hero-studio canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
