@@ -1,193 +1,228 @@
-import { useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
-import {
-  BufferGeometry,
-  CatmullRomCurve3,
-  Float32BufferAttribute,
-  Group,
-  Vector3,
-} from 'three'
+import { useRef, useState, type ReactNode } from 'react'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { Group } from 'three'
 import type { InterestId } from '../data/portfolio'
-
-const INK = '#1c1915'
-const ACCENT = '#b4532a'
-const MUTED = '#8a8175'
 
 type ObjectProps = {
   active: boolean
+  hovered: boolean
   motionEnabled: boolean
-  pointer: { x: number; y: number }
+  spin: number
+  onHover: (id: InterestId | null) => void
+  onSelect: (id: InterestId) => void
+  onDrag: (deltaX: number) => void
 }
 
-function useIdleSpin(enabled: boolean, speed: number) {
+function InteractiveShell({
+  id,
+  position,
+  active,
+  hovered,
+  motionEnabled,
+  spin,
+  onHover,
+  onSelect,
+  onDrag,
+  children,
+}: ObjectProps & {
+  id: InterestId
+  position: [number, number, number]
+  children: ReactNode
+}) {
   const ref = useRef<Group>(null)
+  const drag = useRef<{ active: boolean; x: number }>({ active: false, x: 0 })
+  const idle = useRef(0)
+  const targetScale = (active ? 1.08 : 0.92) * (hovered ? 1.06 : 1)
+
   useFrame((_, delta) => {
-    if (!enabled || !ref.current) {
+    if (!ref.current) {
       return
     }
-    ref.current.rotation.y += delta * speed
-  })
-  return ref
-}
-
-export function TravelObject({ active, motionEnabled, pointer }: ObjectProps) {
-  const ref = useIdleSpin(motionEnabled, active ? 0.18 : 0.08)
-
-  return (
-    <group
-      ref={ref}
-      position={[1.55, 1.35, 0]}
-      rotation={[0.35 + pointer.y * 0.1, 0.4 + pointer.x * 0.14, 0.08]}
-      scale={active ? 0.78 : 0.62}
-    >
-      <mesh>
-        <sphereGeometry args={[1.05, 28, 20]} />
-        <meshBasicMaterial color={INK} wireframe transparent opacity={active ? 0.5 : 0.22} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2.4, 0.2, 0.3]}>
-        <torusGeometry args={[1.42, 0.012, 8, 80]} />
-        <meshBasicMaterial color={active ? ACCENT : MUTED} transparent opacity={active ? 0.9 : 0.4} />
-      </mesh>
-      <mesh rotation={[0.4, 0.8, 0.2]}>
-        <torusGeometry args={[1.28, 0.008, 8, 64]} />
-        <meshBasicMaterial color={INK} transparent opacity={0.28} />
-      </mesh>
-      <mesh position={[0, 1.22, 0]} rotation={[0, 0, -0.4]}>
-        <coneGeometry args={[0.08, 0.28, 8]} />
-        <meshBasicMaterial color={ACCENT} />
-      </mesh>
-    </group>
-  )
-}
-
-export function CodeObject({ active, motionEnabled, pointer }: ObjectProps) {
-  const ref = useIdleSpin(motionEnabled, active ? 0.14 : 0.06)
-  const nodes = useMemo(
-    () =>
-      [
-        [0.7, 0.4, 0.3],
-        [-0.65, 0.5, 0.2],
-        [0.2, -0.7, 0.45],
-        [-0.35, -0.25, -0.7],
-        [0.55, -0.15, -0.55],
-        [-0.1, 0.75, -0.35],
-      ] as [number, number, number][],
-    [],
-  )
-
-  const lineGeometry = useMemo(() => {
-    const geometry = new BufferGeometry()
-    const points: number[] = []
-    for (let i = 0; i < nodes.length; i += 1) {
-      const a = nodes[i]
-      const b = nodes[(i + 1) % nodes.length]
-      const c = nodes[(i + 2) % nodes.length]
-      points.push(...a, ...b, ...a, ...c)
+    const current = ref.current.scale.x
+    const next = current + (targetScale - current) * Math.min(1, delta * 8)
+    ref.current.scale.setScalar(next)
+    if (motionEnabled && !drag.current.active) {
+      idle.current += delta * (active ? 0.35 : 0.12)
     }
-    geometry.setAttribute('position', new Float32BufferAttribute(points, 3))
-    return geometry
-  }, [nodes])
+    ref.current.rotation.y = idle.current + spin
+    ref.current.position.y =
+      position[1] + (hovered && motionEnabled ? Math.sin(performance.now() / 180) * 0.04 : 0)
+  })
 
   return (
     <group
       ref={ref}
-      position={[2.55, 0.05, -0.2]}
-      rotation={[0.4 + pointer.y * 0.08, -0.5 + pointer.x * 0.12, 0.15]}
-      scale={active ? 0.74 : 0.58}
+      position={position}
+      onPointerOver={(event: ThreeEvent<PointerEvent>) => {
+        event.stopPropagation()
+        onHover(id)
+      }}
+      onPointerOut={() => onHover(null)}
+      onPointerDown={(event: ThreeEvent<PointerEvent>) => {
+        event.stopPropagation()
+        drag.current = { active: true, x: event.clientX }
+        onSelect(id)
+      }}
+      onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+        if (!drag.current.active) {
+          return
+        }
+        const deltaX = event.clientX - drag.current.x
+        drag.current.x = event.clientX
+        onDrag(deltaX * 0.01)
+      }}
+      onPointerUp={() => {
+        drag.current.active = false
+      }}
+      onPointerLeave={() => {
+        drag.current.active = false
+        onHover(null)
+      }}
     >
-      <mesh>
-        <icosahedronGeometry args={[1.15, 0]} />
-        <meshBasicMaterial color={INK} wireframe transparent opacity={active ? 0.52 : 0.22} />
-      </mesh>
-      <lineSegments geometry={lineGeometry}>
-        <lineBasicMaterial color={active ? ACCENT : MUTED} transparent opacity={active ? 0.8 : 0.35} />
-      </lineSegments>
-      {nodes.map((position) => (
-        <mesh key={position.join(',')} position={position}>
-          <boxGeometry args={[0.12, 0.12, 0.12]} />
-          <meshBasicMaterial color={active ? ACCENT : INK} />
-        </mesh>
-      ))}
+      {children}
     </group>
   )
 }
 
-export function InvestObject({ active, motionEnabled, pointer }: ObjectProps) {
-  const ref = useIdleSpin(motionEnabled, active ? 0.1 : 0.04)
-  const heights = [0.55, 0.95, 0.7, 1.25, 0.85, 1.1]
-  const curve = useMemo(() => {
-    const points = heights.map(
-      (height, index) => new Vector3(-1.15 + index * 0.46, height + 0.18, 0.15),
-    )
-    return new CatmullRomCurve3(points)
-  }, [])
+export function TravelObject(props: ObjectProps) {
+  return (
+    <InteractiveShell id="traveling" position={[-1.62, 0.15, 0]} {...props}>
+      <mesh position={[0, -0.85, 0]}>
+        <cylinderGeometry args={[0.42, 0.5, 0.12, 24]} />
+        <meshStandardMaterial color="#1f2937" metalness={0.35} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, -0.55, 0]}>
+        <cylinderGeometry args={[0.06, 0.06, 0.5, 12]} />
+        <meshStandardMaterial color="#9ca3af" metalness={0.6} roughness={0.3} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.72, 32, 24]} />
+        <meshStandardMaterial color="#0f8a7a" metalness={0.15} roughness={0.35} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.73, 0.018, 10, 48]} />
+        <meshStandardMaterial color="#ecfeff" metalness={0.2} roughness={0.4} />
+      </mesh>
+      <mesh rotation={[0.2, 0.4, 0.1]}>
+        <torusGeometry args={[0.86, 0.02, 10, 48]} />
+        <meshStandardMaterial color="#f59e0b" metalness={0.4} roughness={0.3} />
+      </mesh>
+    </InteractiveShell>
+  )
+}
+
+export function CodeObject(props: ObjectProps) {
+  return (
+    <InteractiveShell id="coding" position={[0.05, -0.05, 0.1]} {...props}>
+      <mesh position={[0, -0.28, 0]}>
+        <boxGeometry args={[1.15, 0.28, 1.15]} />
+        <meshStandardMaterial color="#1f4fff" metalness={0.2} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, 0.02, 0]}>
+        <boxGeometry args={[0.92, 0.32, 0.92]} />
+        <meshStandardMaterial color="#dbe4ff" metalness={0.05} roughness={0.45} />
+      </mesh>
+      <mesh position={[0.55, 0.28, 0.35]}>
+        <boxGeometry args={[0.22, 0.22, 0.22]} />
+        <meshStandardMaterial color="#111318" metalness={0.3} roughness={0.4} />
+      </mesh>
+      <mesh position={[-0.5, 0.22, -0.3]}>
+        <boxGeometry args={[0.18, 0.18, 0.18]} />
+        <meshStandardMaterial color="#0f8a7a" metalness={0.25} roughness={0.4} />
+      </mesh>
+      <mesh position={[0.15, 0.42, -0.42]}>
+        <sphereGeometry args={[0.1, 16, 16]} />
+        <meshStandardMaterial color="#d97706" metalness={0.3} roughness={0.35} />
+      </mesh>
+    </InteractiveShell>
+  )
+}
+
+export function InvestObject(props: ObjectProps) {
+  const bars = [
+    { h: 0.55, color: '#94a3b8' },
+    { h: 0.9, color: '#64748b' },
+    { h: 0.7, color: '#94a3b8' },
+    { h: 1.2, color: '#d97706' },
+    { h: 0.82, color: '#64748b' },
+  ]
 
   return (
-    <group
-      ref={ref}
-      position={[1.85, -1.55, 0.1]}
-      rotation={[0.18 + pointer.y * 0.06, 0.55 + pointer.x * 0.1, 0]}
-      scale={active ? 0.72 : 0.56}
-    >
-      <mesh position={[0, -0.08, 0]}>
-        <boxGeometry args={[2.8, 0.05, 0.7]} />
-        <meshBasicMaterial color={INK} transparent opacity={active ? 0.4 : 0.2} />
+    <InteractiveShell id="investing" position={[1.62, -0.15, 0]} {...props}>
+      <mesh position={[0, -0.72, 0]}>
+        <boxGeometry args={[1.7, 0.1, 0.7]} />
+        <meshStandardMaterial color="#111318" metalness={0.25} roughness={0.45} />
       </mesh>
-      {heights.map((height, index) => (
-        <mesh key={height + index} position={[-1.15 + index * 0.46, height / 2, 0]}>
-          <boxGeometry args={[0.22, height, 0.22]} />
-          <meshBasicMaterial
-            color={index === 3 && active ? ACCENT : INK}
-            transparent
-            opacity={active ? 0.62 : 0.28}
-          />
-        </mesh>
+      {bars.map((bar, index) => (
+        <group key={bar.h + index} position={[-0.64 + index * 0.32, -0.67 + bar.h / 2, 0]}>
+          <mesh>
+            <boxGeometry args={[0.2, bar.h, 0.2]} />
+            <meshStandardMaterial color={bar.color} metalness={0.2} roughness={0.4} />
+          </mesh>
+          <mesh position={[0, bar.h / 2 + 0.08, 0]}>
+            <boxGeometry args={[0.04, 0.16, 0.04]} />
+            <meshStandardMaterial color="#111318" />
+          </mesh>
+        </group>
       ))}
-      <mesh>
-        <tubeGeometry args={[curve, 48, 0.025, 8, false]} />
-        <meshBasicMaterial color={active ? ACCENT : MUTED} />
-      </mesh>
-    </group>
+    </InteractiveShell>
   )
 }
 
 export function InterestSculpture({
   interest,
+  hovered,
   motionEnabled,
-  pointer,
-  scroll,
+  spins,
+  onHover,
+  onSelect,
+  onDrag,
 }: {
   interest: InterestId
+  hovered: InterestId | null
   motionEnabled: boolean
-  pointer: { x: number; y: number }
-  scroll: number
+  spins: Record<InterestId, number>
+  onHover: (id: InterestId | null) => void
+  onSelect: (id: InterestId) => void
+  onDrag: (id: InterestId, delta: number) => void
 }) {
-  const { size } = useThree()
-  const compact = size.width < 768
-  const scale = compact ? 0.72 : 1
-  const x = compact ? 0.55 : 1.85
+  const shared = {
+    motionEnabled,
+    onHover,
+    onSelect,
+  }
 
   return (
-    <group
-      position={[x, 0.1 - scroll * 0.35, 0]}
-      rotation={[0, pointer.x * 0.04, 0]}
-      scale={scale}
-    >
+    <group position={[0, 0.28, 0]} scale={0.78}>
       <TravelObject
+        {...shared}
         active={interest === 'traveling'}
-        motionEnabled={motionEnabled}
-        pointer={pointer}
+        hovered={hovered === 'traveling'}
+        spin={spins.traveling}
+        onDrag={(delta) => onDrag('traveling', delta)}
       />
       <CodeObject
+        {...shared}
         active={interest === 'coding'}
-        motionEnabled={motionEnabled}
-        pointer={pointer}
+        hovered={hovered === 'coding'}
+        spin={spins.coding}
+        onDrag={(delta) => onDrag('coding', delta)}
       />
       <InvestObject
+        {...shared}
         active={interest === 'investing'}
-        motionEnabled={motionEnabled}
-        pointer={pointer}
+        hovered={hovered === 'investing'}
+        spin={spins.investing}
+        onDrag={(delta) => onDrag('investing', delta)}
       />
     </group>
   )
+}
+
+export function useSpinState() {
+  return useState<Record<InterestId, number>>({
+    traveling: 0,
+    coding: 0,
+    investing: 0,
+  })
 }

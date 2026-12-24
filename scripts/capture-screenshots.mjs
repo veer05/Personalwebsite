@@ -31,9 +31,9 @@ const errors = []
   await page.waitForTimeout(1200)
   await page.screenshot({ path: `${outDir}/desktop-hero.png` })
 
-  await page.getByRole('tab', { name: /classification/i }).click()
-  await page.getByRole('button', { name: /coding/i }).click()
-  await page.locator('#focus').scrollIntoViewIfNeeded()
+  const hero = page.getByRole('region', { name: /intro/i })
+  await hero.getByRole('tab', { name: /classification/i }).click()
+  await hero.getByRole('button', { name: /^coding$/i }).click()
   await page.waitForTimeout(400)
   await page.screenshot({ path: `${outDir}/desktop-interactive.png` })
 

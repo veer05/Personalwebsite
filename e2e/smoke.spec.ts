@@ -15,11 +15,14 @@ test.describe('portfolio smoke checks', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Veeresh')
     await expect(page.getByText('Staff-level AI & Software Engineer')).toBeVisible()
+    await expect(page.getByText('Staff Software Developer @ Tesla')).toBeVisible()
+    await expect(page.getByTestId('local-clock')).toBeVisible()
 
-    await page.getByRole('tab', { name: /classification/i }).click()
-    await expect(page.getByRole('tabpanel')).toContainText(/classification/i)
+    const hero = page.getByRole('region', { name: /intro/i })
+    await hero.getByRole('tab', { name: /classification/i }).click()
+    await expect(hero.getByRole('tabpanel')).toContainText(/classification/i)
 
-    await page.getByRole('button', { name: /coding/i }).click()
+    await hero.getByRole('button', { name: /^coding$/i }).click()
     await expect(page.getByTestId('interest-caption')).toContainText(/coding/i)
 
     await page.getByRole('button', { name: /motion/i }).click()

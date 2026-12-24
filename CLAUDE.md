@@ -4,7 +4,7 @@ Guidance for Claude and other coding agents working in this repository.
 
 ## What this is
 
-A static personal portfolio for Veeresh Mahashetti. Target audience: staff-level AI engineering roles. Aesthetic: editorial paper, ink typography, one copper accent. No neon gradients, no invented biography.
+A static personal portfolio for Veeresh Mahashetti. Target audience: staff-level AI engineering roles. Aesthetic: bright studio canvas, Space Grotesk, sharp borders, restrained cobalt/teal/amber accents. Keep copy direct. No invented biography.
 
 ## Truth rules
 
@@ -32,7 +32,7 @@ Case studies are draft slots on purpose. Keep them labeled until real highlights
 
 - `src/data/portfolio.ts` — edit content here first
 - `src/components/` — UI sections
-- `src/scene/` — 3D interest objects and WebGL fallback
+- `src/scene/` — hero 3D interest objects and WebGL fallback
 - `src/App.tsx` — interest + motion state
 - `src/**/*.test.ts(x)` — Vitest coverage
 - `e2e/smoke.spec.ts` — Playwright smoke checks

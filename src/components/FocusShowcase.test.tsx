@@ -9,6 +9,7 @@ describe('FocusShowcase', () => {
     render(<FocusShowcase />)
 
     const agents = screen.getByRole('tab', { name: /ai agents/i })
+    expect(screen.getByRole('tablist', { name: /focus pillars/i })).toBeInTheDocument()
     agents.focus()
     await user.keyboard('{ArrowRight}')
 

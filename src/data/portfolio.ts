@@ -45,10 +45,17 @@ export type CaseStudy = {
   highlights: string[]
 }
 
+function teslaTenureLabel(now = new Date()): string {
+  const elapsedYears = now.getUTCFullYear() - 2020
+  return `${elapsedYears}+ yrs at Tesla`
+}
+
 export const profile = {
   name: 'Veeresh Mahashetti',
   location: 'San Jose / San Francisco Bay Area',
   positioning: 'Staff-level AI & Software Engineer',
+  currentRole: 'Staff Software Developer @ Tesla',
+  teslaTenureLabel: teslaTenureLabel(),
   focusYears: 3,
   focusAreas: ['AI agents', 'classification', 'simulation'] as const,
   summary:
@@ -109,23 +116,20 @@ export const interests: Interest[] = [
   {
     id: 'traveling',
     label: 'Traveling',
-    object: 'Compass globe',
-    caption:
-      'Traveling — a wireframe globe and orbital path. New cities reset how I notice systems, constraints, and taste.',
+    object: 'Desk globe',
+    caption: 'Traveling. Drag the globe to spin it, or click it to bring it forward.',
   },
   {
     id: 'coding',
     label: 'Coding',
-    object: 'Node polyhedron',
-    caption:
-      'Coding — a geometric node graph. The same instinct that ships production software: structure first, ornament later.',
+    object: 'Keycap cluster',
+    caption: 'Coding. Click the keycap to focus it. Hover to see the node cluster.',
   },
   {
     id: 'investing',
     label: 'Investing',
-    object: 'Market prism',
-    caption:
-      'Investing — stepped candlestick geometry. I read markets the way I read systems: trend, noise, and the cost of being wrong.',
+    object: 'Market bars',
+    caption: 'Investing. Hover the bars to inspect the stack, then click to pin it.',
   },
 ]
 
@@ -133,13 +137,13 @@ export const pillars: Pillar[] = [
   {
     id: 'agents',
     title: 'AI Agents',
-    kicker: 'Pillar 01',
+    kicker: '01',
     summary:
-      'Agent applications that plan, call tools, keep state, and stay reviewable. The work is designing the loop — not decorating a chat box.',
+      'Agent apps that plan, call tools, keep state, and stay reviewable.',
     notes: [
-      'Separate intent, planning, tool use, and memory so each step can be inspected.',
-      'Treat evaluation as part of the product: the agent should fail in ways a human can see.',
-      'Keep the human in the path wherever the cost of a wrong action is high.',
+      'Keep intent, planning, tools, and memory separate so each step can be inspected.',
+      'Make failures visible. An agent that fails quietly is hard to trust.',
+      'Keep a person in the path when a wrong action is expensive.',
     ],
     nodes: [
       { id: 'intent', label: 'Intent' },
@@ -152,13 +156,13 @@ export const pillars: Pillar[] = [
   {
     id: 'classification',
     title: 'Classification',
-    kicker: 'Pillar 02',
+    kicker: '02',
     summary:
-      'Classification systems that turn noisy signals into decisions. The craft is the boundary: features, thresholds, and what happens when the model is unsure.',
+      'Classification systems that turn noisy signals into decisions, including when the model should abstain.',
     notes: [
-      'Start from the decision the system must make, then work backward to features.',
-      'Make uncertainty visible. A silent wrong label is worse than an explicit abstain.',
-      'Design the review path for the cases the model should not own alone.',
+      'Start from the decision, then work backward to features.',
+      'Show uncertainty. A silent wrong label is worse than an explicit abstain.',
+      'Route the hard cases to a review path.',
     ],
     nodes: [
       { id: 'signal', label: 'Signal' },
@@ -171,13 +175,13 @@ export const pillars: Pillar[] = [
   {
     id: 'simulation',
     title: 'Simulation',
-    kicker: 'Pillar 03',
+    kicker: '03',
     summary:
-      'Simulation apps that let a team rehearse a world before it happens. Useful simulations are explicit about scenario, actors, and the metrics that count.',
+      'Simulation apps that let a team rehearse a scenario before it happens.',
     notes: [
-      'Define the scenario and the world model before adding visual polish.',
-      'Give actors clear rules so a run can be replayed and compared.',
-      'Close the loop with metrics a human can argue with, not a single vanity score.',
+      'Define the scenario and world model before adding polish.',
+      'Give actors clear rules so a run can be replayed.',
+      'Close with metrics a person can argue with.',
     ],
     nodes: [
       { id: 'scenario', label: 'Scenario' },

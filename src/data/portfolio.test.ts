@@ -96,6 +96,18 @@ describe('portfolio data integrity', () => {
     ])
   })
 
+  it('keeps public copy free of poetic filler', () => {
+    const publicCopy = JSON.stringify({ profile, interests, pillars })
+    expect(publicCopy).not.toMatch(
+      /working notebook|keep the work human|new cities reset|taste\.|folio 01|currently inspecting/i,
+    )
+  })
+
+  it('derives the current Tesla role badge from verified experience', () => {
+    expect(profile.currentRole).toBe('Staff Software Developer @ Tesla')
+    expect(profile.teslaTenureLabel).toMatch(/^\d\+ yrs at Tesla$/)
+  })
+
   it('defines the three AI engineering pillars without invented project claims', () => {
     expect(pillars.map((pillar) => pillar.id)).toEqual([
       'agents',

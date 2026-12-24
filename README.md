@@ -29,8 +29,8 @@ npm run test:e2e     # Playwright smoke checks (run after build)
 src/
   data/portfolio.ts          # single source of verified facts + case-study slots
   components/                # page sections and interactive controls
-  scene/                     # Three.js background objects + WebGL fallback
-  hooks/                     # reduced motion, WebGL detection, pointer/scroll
+  scene/                     # Hero 3D studio objects + WebGL fallback
+  hooks/                     # reduced motion, WebGL detection, Bay Area clock
   App.tsx                    # page composition and interaction state
 e2e/smoke.spec.ts            # Playwright smoke checks
 ```

@@ -16,6 +16,13 @@ describe('portfolio page', () => {
     expect(
       screen.getByText(/last 3 years designing extensive applications/i),
     ).toBeInTheDocument()
+    expect(screen.getByText(profile.currentRole)).toBeInTheDocument()
+    expect(screen.getByText(profile.teslaTenureLabel)).toBeInTheDocument()
+    expect(screen.getByTestId('local-clock')).toHaveTextContent(/san jose|pt/i)
+    expect(screen.getByRole('link', { name: /jump to work/i })).toHaveAttribute(
+      'href',
+      '#work',
+    )
 
     const linkedin = screen.getAllByRole('link', { name: /linkedin/i })
     const github = screen.getAllByRole('link', { name: /github/i })
@@ -69,26 +76,29 @@ describe('portfolio page', () => {
     }
   })
 
-  it('lets visitors switch AI engineering pillars', async () => {
+  it('lets visitors switch AI engineering pillars from the hero', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    const tablist = screen.getByRole('tablist', { name: /ai engineering focus/i })
+    const hero = screen.getByRole('region', { name: /intro/i })
+    const tablist = within(hero).getByRole('tablist', {
+      name: /ai engineering focus/i,
+    })
     const agents = within(tablist).getByRole('tab', { name: /ai agents/i })
     const classification = within(tablist).getByRole('tab', { name: /classification/i })
     const simulation = within(tablist).getByRole('tab', { name: /simulation/i })
 
     expect(agents).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent(/agents/i)
+    expect(within(hero).getByRole('tabpanel')).toHaveTextContent(/agents/i)
 
     await user.click(classification)
     expect(classification).toHaveAttribute('aria-selected', 'true')
     expect(agents).toHaveAttribute('aria-selected', 'false')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent(/classification/i)
+    expect(within(hero).getByRole('tabpanel')).toHaveTextContent(/classification/i)
 
     await user.click(simulation)
     expect(simulation).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent(/simulation/i)
+    expect(within(hero).getByRole('tabpanel')).toHaveTextContent(/simulation/i)
   })
 
   it('lets visitors highlight a personal interest', async () => {
@@ -144,5 +154,23 @@ describe('portfolio page', () => {
     expect(screen.getByRole('button', { name: /motion/i })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: /personal interests/i })).toBeInTheDocument()
     expect(screen.getByRole('tablist', { name: /ai engineering focus/i })).toBeInTheDocument()
+  })
+
+  it('does not render the old editorial filler in the hero', () => {
+    render(<App />)
+    const hero = screen.getByRole('region', { name: /intro/i })
+    expect(hero.textContent).not.toMatch(
+      /working notebook|keep the work human|folio 01|currently inspecting|new cities reset/i,
+    )
+  })
+
+  it('lets visitors inspect a 3D interest object from the hero studio', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const studio = screen.getByRole('group', { name: /interest objects/i })
+    await user.click(within(studio).getByRole('button', { name: /coding object/i }))
+    expect(screen.getByTestId('interest-caption')).toHaveTextContent(/coding/i)
+    expect(screen.getByTestId('object-tooltip')).toHaveTextContent(/coding/i)
   })
 })

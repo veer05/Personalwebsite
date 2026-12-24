@@ -9,8 +9,7 @@ export function InterestControls({ value, onChange }: InterestControlsProps) {
   const active = interests.find((interest) => interest.id === value) ?? interests[0]
 
   return (
-    <div className="mt-10 max-w-xl">
-      <p className="section-kicker mb-3">Personal interests</p>
+    <div>
       <div
         role="group"
         aria-label="Personal interests"
@@ -20,7 +19,7 @@ export function InterestControls({ value, onChange }: InterestControlsProps) {
           <button
             key={interest.id}
             type="button"
-            className="token px-3 py-2 font-mono text-[0.72rem] uppercase tracking-[0.14em]"
+            className="token px-3 py-1.5 text-sm"
             aria-pressed={value === interest.id}
             onClick={() => onChange(interest.id)}
           >
@@ -28,7 +27,7 @@ export function InterestControls({ value, onChange }: InterestControlsProps) {
           </button>
         ))}
       </div>
-      <p data-testid="interest-caption" className="mt-4 max-w-lg text-sm leading-6 text-ink-soft">
+      <p data-testid="interest-caption" className="mt-3 text-sm leading-6 text-ink-soft">
         {active.caption}
       </p>
     </div>
